@@ -609,6 +609,9 @@ final class HomeRoostViewModel: ObservableObject {
         if let statusScript = resourceURL("scripts/status.sh") {
             let res = runShell("/bin/bash \(shellQuote(statusScript.path))")
             output = res.text
+            if let keepalive = resourceURL("scripts/keepalive.sh") {
+                output += "\n" + runShell("/bin/bash \(shellQuote(keepalive.path)) status").text
+            }
             next.dylibLoaded = res.text.contains("/Library/Apple/usr/lib/libhomeroost.dylib")
             // Names come from a separate call so they never land in the copyable output.
             if !previewHomes.isEmpty {
@@ -1470,6 +1473,25 @@ struct ContentView: View {
                     .buttonStyle(.plain)
 
                     if vm.showExperimental {
+                        Menu("APNs Keepalive") {
+                            Section("Until restart · System-wide Apple push (IPv4)") {
+                                ForEach([30, 45, 60], id: \.self) { seconds in
+                                    Button("Start · \(seconds) seconds") {
+                                        vm.runAction(title: "Start APNs Keepalive", admin: true,
+                                                     scriptName: "keepalive.sh", extraArgs: ["start", String(seconds)])
+                                    }
+                                }
+                            }
+                            Divider()
+                            Button("Stop and restore direct connections") {
+                                vm.runAction(title: "Stop APNs Keepalive", admin: true,
+                                             scriptName: "keepalive.sh", extraArgs: ["stop"])
+                            }
+                        }
+                        .fixedSize()
+                        .disabled(vm.isBusy)
+                        .help("Use a local TCP relay for new Apple push connections on port 5223. Requires administrator approval.")
+
                         if vm.info.hubHomes.isEmpty {
                             Text("Homes with an Apple TV or HomePod show up here after the first install. Install, then tap Refresh.")
                                 .font(.system(size: 11))
