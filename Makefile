@@ -10,7 +10,7 @@ TEST_SRC  := tests/test_shim.m
 
 HOST_ARCH := $(shell uname -m)
 
-.PHONY: all universal x86_64 arm64e test test_arm64e clean
+.PHONY: all universal x86_64 arm64e test test_arm64e test_updates clean
 
 all: universal
 
@@ -60,6 +60,12 @@ test: universal $(BUILD_DIR)/test_shim
 
 test_arm64e: universal $(BUILD_DIR)/test_shim_arm64e
 	@echo "Built $(BUILD_DIR)/test_shim_arm64e for Apple Silicon testing"
+
+$(BUILD_DIR)/test_updates: tests/test_updates.swift mac-app/AppUpdate.swift mac-app/AppUpdateInstaller.swift mac-app/UpdateController.swift | $(BUILD_DIR)
+	xcrun swiftc -parse-as-library -sdk $(SDK) -target $(HOST_ARCH)-apple-macosx14.0 -o $@ $^
+
+test_updates: $(BUILD_DIR)/test_updates
+	./$(BUILD_DIR)/test_updates tests/fixtures/releases.json
 
 clean:
 	rm -rf $(BUILD_DIR)

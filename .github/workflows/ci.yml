@@ -56,4 +56,4 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: make universal
+      - run: make universal test_updates

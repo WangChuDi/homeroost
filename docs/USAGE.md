@@ -86,6 +86,20 @@ Open `build/HomeRoost.dmg` and drag **HomeRoost.app** to **Applications**.
 - **Pre-install review sheet:** Clicking **Install Hub** opens a confirmation sheet listing every file written (2 files by default, or 4 files with `--persist`) before the macOS admin password prompt appears.
 - **Status & diagnostics:** Displays live `homed` status output with one-click **Copy** and **Refresh**, plus **Back Up** and **Uninstall** (with optional `--clean-persisted` toggle).
 
+### Updates
+
+HomeRoost checks GitHub for a new release once a day and shows its release notes. Open **HomeRoost → Settings** (or **Updates** in the footer) to change this:
+
+- **Check for updates:** every time HomeRoost opens, every day (default), every week, or never. With *Never*, the app makes no network requests unless you click **Check Now**.
+- **Download and install automatically:** off by default. When on, the update is installed when you restart or quit HomeRoost.
+- **Include test builds:** off by default.
+
+**Skip This Version** hides one release. **HomeRoost → Check for Updates…** shows it again.
+
+Before replacing itself, the app checks the download against the release's `SHA256SUMS.txt` and GitHub's own checksum, and checks the app's identity, version and signature seal. The app is ad-hoc signed, so these checks prove the file is intact, not who built it.
+
+An update replaces the **app only**. If this Mac is your hub, it keeps running the installed version until you click **Install Hub** again.
+
 ---
 
 ## Refreshing Apple Home After Install

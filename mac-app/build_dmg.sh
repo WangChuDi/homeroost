@@ -19,12 +19,12 @@ mkdir -p "${APP_DIR}/Contents/MacOS" "${APP_DIR}/Contents/Resources/scripts" "${
 echo "[mac-app] Compiling arm64..."
 xcrun swiftc -O -parse-as-library -target arm64-apple-macosx14.0 -sdk "${SDK}" \
   -o "${BUILD_DIR}/HomeRoost_arm64" \
-  "${ROOT}/mac-app/HomeRoostApp.swift"
+  "${ROOT}/mac-app/"*.swift
 
 echo "[mac-app] Compiling x86_64..."
 xcrun swiftc -O -parse-as-library -target x86_64-apple-macosx14.0 -sdk "${SDK}" \
   -o "${BUILD_DIR}/HomeRoost_x86_64" \
-  "${ROOT}/mac-app/HomeRoostApp.swift"
+  "${ROOT}/mac-app/"*.swift
 
 echo "[mac-app] Creating universal binary..."
 lipo -create -output "${APP_DIR}/Contents/MacOS/HomeRoost" \

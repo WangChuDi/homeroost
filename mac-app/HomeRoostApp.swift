@@ -1320,6 +1320,14 @@ struct WalkthroughSheet: View {
 
 struct ContentView: View {
     @StateObject private var vm = HomeRoostViewModel()
+    @ObservedObject var updates: UpdateController
+
+    private var updateSheetWhenNothingElseIsOpen: Binding<Bool> {
+        Binding(
+            get: { updates.isSheetPresented && !vm.showWalkthrough && !vm.showInstallConfirm },
+            set: { updates.isSheetPresented = $0 }
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -1595,6 +1603,8 @@ struct ContentView: View {
                     .font(.system(size: 11.5))
                     .foregroundStyle(HRTheme.mute)
                 Spacer()
+                UpdateFooterButton(updates: updates)
+                    .font(.system(size: 11.5, weight: .semibold))
                 if let url = URL(string: "https://github.com/phuanh004/homeroost") {
                     Link(destination: url) {
                         HStack(spacing: 4) {
@@ -1619,9 +1629,17 @@ struct ContentView: View {
         .sheet(isPresented: $vm.showWalkthrough) {
             WalkthroughSheet(vm: vm)
         }
+        .sheet(isPresented: updateSheetWhenNothingElseIsOpen) {
+            UpdateSheet(updates: updates, isHubBusy: vm.isBusy)
+        }
         .onAppear {
             vm.applyAppearance()
             let env = ProcessInfo.processInfo.environment
+            if env["HOMEROOST_PREVIEW_UPDATE"] == "1" {
+                updates.showPreview()
+            } else {
+                updates.start()
+            }
             if env["HOMEROOST_PREVIEW_PERSIST"] == "1" {
                 vm.persistOnReboot = true
             }
@@ -1649,10 +1667,21 @@ struct ContentView: View {
 
 @main
 struct HomeRoostApp: App {
+    @StateObject private var updates = UpdateController()
+
     var body: some Scene {
         WindowGroup("HomeRoost") {
-            ContentView()
+            ContentView(updates: updates)
         }
         .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { Task { await updates.checkNow() } }
+                    .disabled(updates.isWorking)
+            }
+        }
+        Settings {
+            UpdateSettingsView(updates: updates)
+        }
     }
 }
