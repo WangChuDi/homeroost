@@ -1,5 +1,9 @@
 # 📝 Changelog
 
+## Unreleased
+
+- The app now warns when the installed hub will not reload after a restart, because it was installed without *Restart after reboot*.
+
 ## 0.1.4 (2026-12-30)
 
 - Fixed Matter accessories showing "No Response" when this Mac is the main hub: `homed` tried to pass Matter commands on to itself. Homes led by another hub are unchanged. `HOMEROOST_DISABLE_MATTER=1` turns this off.

@@ -405,6 +405,8 @@ struct SystemInfo {
     var persistInstalled: Bool = false
     var hubHomes: [HubHome] = []
 
+    var hubStopsAtRestart: Bool { dylibInstalled && !persistInstalled }
+
     var badgeStyle: LiveBadge.Style {
         if dylibLoaded { return .active }
         if dylibInstalled { return .installed }
@@ -1430,6 +1432,13 @@ struct ContentView: View {
                             .foregroundStyle(installDisabled ? HRTheme.disabledFg : HRTheme.ink)
                     }
                     .disabled(installDisabled)
+
+                    if vm.info.hubStopsAtRestart {
+                        Text("After a restart, this Mac may stop being a hub. Turn on the option above and install again.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(HRTheme.warn)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
                     Button {
                         vm.showExperimental.toggle()
