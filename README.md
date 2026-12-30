@@ -36,7 +36,7 @@ Taken on a MacBook Air with SIP on, using a Mac mini as the hub. The device owne
 
 <p align="center">
   <strong>HomeRoost Mac app</strong><br><br>
-  <img src="docs/screenshots/homeroost-app.png" width="560" alt="HomeRoost macOS app showing smooth chamfer cards, seamless Client only badge, System/Light/Dark switcher, walkthrough button, live next-step hint, SIP warning banner, and live homed status output">
+  <img src="docs/screenshots/homeroost-app.png" width="560" alt="HomeRoost macOS app showing smooth chamfer cards, seamless Client only badge, System/Light/Dark switcher, walkthrough button, live next-step hint, SIP warning banner, live homed status output, and the Updates link">
 </p>
 
 <p align="center">
@@ -80,7 +80,7 @@ Make an always-on spare Mac act as a stable, reversible Apple Home hub with **on
 
 | Mac | Chip / Arch | macOS | SIP On | SIP Off |
 | :--- | :--- | :--- | :--- | :--- |
-| Mac mini (`Mac14,3`) | Apple M2 (`arm64`) | 15.8.1 | **Verified (post-persistence).** Stock unmodified `homed` stayed primary resident (`isPrimary: YES`, `Primary resident status changed to 1`) after re-enabling SIP; macOS 26.6.2 client confirmed `hasCapableResident = YES`, `isAutomatable:1`, `0 of 1 resident devices unreachable`. | **Verified (one-time setup).** Runs `libhomeroost.dylib` to persist hub records; live off-LAN control verified on stock `homed` before re-enabling SIP. The v0.1.3 library runs as the live hub. |
+| Mac mini (`Mac14,3`) | Apple M2 (`arm64`) | 15.8.1 | **Verified (post-persistence).** Stock unmodified `homed` stayed primary resident (`isPrimary: YES`, `Primary resident status changed to 1`) after re-enabling SIP; macOS 26.6.2 client confirmed `hasCapableResident = YES`, `isAutomatable:1`, `0 of 1 resident devices unreachable`. | **Verified (one-time setup).** Runs `libhomeroost.dylib` to persist hub records; live off-LAN control verified on stock `homed` before re-enabling SIP. The v0.1.3 library runs as the live hub, with remote control confirmed from outside the home network. |
 | ASUS Hackintosh (`MacBookPro16,2`) | AMD Ryzen 7 4800HS (`x86_64`) | 15.8.3 | **Verified (build & client).** Stock `homed` runs cleanly; builds universal `libhomeroost.dylib` & `HomeRoost.dmg`; passes 7/7 tests (245/245 assertions). Cannot inject `homed` while SIP is on. | **Partial SIP. Install, uninstall and APNs keepalive verified live.** Not tested as a hub in a real home. |
 | Mac mini (`Macmini9,1`) | Apple M1 (`arm64`) | 27.3 | Not tested. | **Reported by @judge ([#7](https://github.com/phuanh004/homeroost/issues/7)).** Shows as a hub in Home with the v0.1.1 test build. Remote access and cameras not tested yet. |
 | Mac mini (`Macmini7,1`) | Intel (`x86_64`) | 14.8.10 (OpenCore Legacy Patcher) | Not tested. | **Partial SIP. Reported by @daviddorneda ([#9](https://github.com/phuanh004/homeroost/pull/9)).** Remote control and a time-of-day automation work. After a reboot the hub only comes back with `--persist`, even with persisted records. Confirmed again with v0.1.2. |
