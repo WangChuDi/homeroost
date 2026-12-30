@@ -37,6 +37,7 @@ rm -f "${BUILD_DIR}/HomeRoost_arm64" "${BUILD_DIR}/HomeRoost_x86_64"
 cp "${ROOT}/mac-app/Info.plist" "${APP_DIR}/Contents/Info.plist"
 cp "${BUILD_DIR}/libhomeroost.dylib" "${APP_DIR}/Contents/Resources/libhomeroost.dylib"
 cp "${ROOT}/scripts/"*.sh "${APP_DIR}/Contents/Resources/scripts/"
+cp "${ROOT}/scripts/apns-relay.pl" "${APP_DIR}/Contents/Resources/scripts/"
 chmod +x "${APP_DIR}/Contents/Resources/scripts/"*.sh
 
 if [[ -f "${ROOT}/mac-app/Assets/HomeRoost.icns" ]]; then
