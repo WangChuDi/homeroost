@@ -36,4 +36,5 @@ Read this file, [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE
 - Keep other devices and existing hubs untouched by default.
 - If a class or method is missing, log it and carry on. Never crash `homed`.
 - Let names say what the code does. Comment only a reason a name cannot carry, in one line. No issue or pull request numbers.
+- A release tag must equal `CFBundleShortVersionString`, including `-test.N`, and ship `HomeRoost.dmg` and `SHA256SUMS.txt`. The app refuses the update otherwise.
 - Never add anything from the "Never submit" list.
