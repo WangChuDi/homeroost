@@ -1,33 +1,23 @@
 import AppKit
 import SwiftUI
 
-// MARK: - HomeRoost × Chamfer Design Tokens (WCAG AAA >= 7.0:1)
-// Neutral obsidian/slate surfaces inspired by zephyrus-companion so the night-teal
-// HomeRoost bird logo pops cleanly. Brand colors from homeroost-branding/DESIGN-SYSTEM.md
-// are reserved for focused accents:
-//   Night teal #12343B | Cream #F4EBDD | Sage #8FB3A5 | Lamp amber #FFB84D
-// Every active text/icon pair across Light, Dark, HC-Light, and HC-Dark is verified >= 7.0:1.
+// MARK: - Theme
 
 enum HRTheme {
     static let chamfer: CGFloat = 14
 
-    /// Driven by NSWorkspace.accessibilityDisplayShouldIncreaseContrast, the header HC toggle,
-    /// or HOMEROOST_HIGH_CONTRAST=1. Mirrors zephyrus-companion Theme.highContrast.
     nonisolated(unsafe) static var highContrast = false
 
-    // Fixed brand accents
     static let brandNightTeal = Color(nsColor: rgb(0x12343B))
     static let brandCream     = Color(nsColor: rgb(0xF4EBDD))
     static let brandAmber     = Color(nsColor: rgb(0xFFB84D))
 
-    // Neutral surfaces
     static let window = dynamic(light: 0xF2F4F7, dark: 0x0B0D11, hcLight: 0xFFFFFF, hcDark: 0x000000)
     static let hero   = dynamic(light: 0xFFFFFF, dark: 0x14181F, hcLight: 0xFFFFFF, hcDark: 0x0A0C10)
     static let card   = dynamic(light: 0xFFFFFF, dark: 0x13171D, hcLight: 0xFFFFFF, hcDark: 0x0A0C10)
     static let card2  = dynamic(light: 0xEAEEF3, dark: 0x1E242D, hcLight: 0xE8ECF2, hcDark: 0x181D24)
     static let logBg  = dynamic(light: 0xF6F8FA, dark: 0x0D1015, hcLight: 0xFFFFFF, hcDark: 0x000000)
 
-    // Ink & borders
     static let ink        = dynamic(light: 0x10141A, dark: 0xF5F3EE, hcLight: 0x000000, hcDark: 0xFFFFFF)
     static let mute       = dynamic(light: 0x3B4452, dark: 0xB7C0CC, hcLight: 0x1F242C, hcDark: 0xE5E9F0)
     static let heroSub    = dynamic(light: 0x3B4452, dark: 0xC8D2DE, hcLight: 0x1F242C, hcDark: 0xE5E9F0)
@@ -35,13 +25,11 @@ enum HRTheme {
     static let disabledFg = dynamic(light: 0x5D6675, dark: 0x8B95A5, hcLight: 0x3D4552, hcDark: 0xB0B8C4)
     static let line       = dynamic(light: 0xC3CAD5, dark: 0x303846, hcLight: 0x434B57, hcDark: 0xA3ABB8)
 
-    // Semantic AAA foregrounds
     static let accent = dynamic(light: 0x6E4100, dark: 0xFFC870, hcLight: 0x4A2A00, hcDark: 0xFFE08A)
     static let ok     = dynamic(light: 0x065438, dark: 0x76EBC0, hcLight: 0x003D27, hcDark: 0x9CF7D3)
     static let warn   = dynamic(light: 0x6B3F00, dark: 0xFFCE73, hcLight: 0x4A2A00, hcDark: 0xFFE08A)
     static let danger = dynamic(light: 0x7F1D1D, dark: 0xFFB3B3, hcLight: 0x5C0000, hcDark: 0xFFC7C7)
 
-    // Solid pre-blended fills so rendered contrast matches Python WCAG verification exactly
     static let primaryBg  = dynamic(light: 0x12343B, dark: 0x1B4B54, hcLight: 0x0B2227, hcDark: 0x0F3D46)
     static let primaryFg  = dynamic(light: 0xFFFFFF, dark: 0xFFFFFF, hcLight: 0xFFFFFF, hcDark: 0xFFFFFF)
     static let dangerBg   = dynamic(light: 0xFDF2F2, dark: 0x2B1F25, hcLight: 0xFFF0F0, hcDark: 0x2D0A0A)
@@ -50,12 +38,9 @@ enum HRTheme {
     static let offPillBg  = dynamic(light: 0xE6EAF0, dark: 0x232A35, hcLight: 0xE2E6EC, hcDark: 0x1E232B)
     static let bannerBg   = dynamic(light: 0xF4ECDF, dark: 0x231E17, hcLight: 0xFFF6DF, hcDark: 0x241A00)
 
-    // Logo plate behind HomeRoost.icns — soft neutral/cream halo with subtle hairline border
-    // so the night-teal squircle pops gently without a harsh yellow sticker ring.
     static let logoPlate       = dynamic(light: 0xF5F7FA, dark: 0xF4EBDD, hcLight: 0xFFFFFF, hcDark: 0xFFFFFF)
     static let logoPlateBorder = dynamic(light: 0xD2D8E2, dark: 0x3A4250, hcLight: 0x434B57, hcDark: 0xFFE08A)
 
-    // Subtle diagonal stripe for the hero card only
     static let stripe = Color(nsColor: NSColor(name: nil) { a in
         switch Appearance.match(a, highContrast: highContrast) {
         case .dark:             NSColor(white: 1, alpha: 0.035)
@@ -103,9 +88,7 @@ enum HRTheme {
     }
 }
 
-// MARK: - Smooth Chamfer Primitives
-// Retains the signature top-left / bottom-right chamfer silhouette while filleting every vertex
-// with tangent arcs so cards, buttons, and callouts harmonize with the soft rounded bird logo.
+// MARK: - Chamfer Primitives
 
 struct ChamferShape: InsettableShape {
     var cut: CGFloat = HRTheme.chamfer
@@ -229,7 +212,6 @@ struct ChamferButtonStyle: ButtonStyle {
     }
 }
 
-// Appearance selector: System / Light / Dark
 enum AppearanceMode: String, CaseIterable, Identifiable {
     case system, light, dark
     var id: String { rawValue }
@@ -302,8 +284,6 @@ struct AppearanceSwitcher: View {
     }
 }
 
-// Seamless status pill modeled on zephyrus-companion's LiveBadge.
-// Respects Reduce Motion and switches cleanly between off, watching, ready, and active.
 struct LiveBadge: View {
     enum Style { case off, ready, installed, active }
     let style: Style
@@ -369,7 +349,6 @@ struct LiveBadge: View {
     }
 }
 
-// Tabler icon loader (bundled MIT template PNGs in Contents/Resources/IconsPNG/)
 struct TablerIcon: View {
     let name: String
     var size: CGFloat = 15
@@ -393,7 +372,6 @@ struct TablerIcon: View {
 
 // MARK: - Model & ViewModel
 
-/// A home that already has an Apple TV or HomePod, as logged by the library.
 struct HubHome: Identifiable, Hashable {
     let id: String
     let name: String
@@ -613,12 +591,7 @@ final class HomeRoostViewModel: ObservableObject {
                 output += "\n" + runShell("/bin/bash \(shellQuote(keepalive.path)) status").text
             }
             next.dylibLoaded = res.text.contains("/Library/Apple/usr/lib/libhomeroost.dylib")
-            // Names come from a separate call so they never land in the copyable output.
-            if !previewHomes.isEmpty {
-                next.hubHomes = previewHomes
-            } else if next.dylibLoaded {
-                next.hubHomes = HubHome.parse(runShell("/bin/bash \(shellQuote(statusScript.path)) --homes").text)
-            }
+            next.hubHomes = hubHomesKeptOutOfCopyableOutput(statusScript: statusScript, loaded: next.dylibLoaded)
             let listed = Set(next.hubHomes.map(\.id))
             joinHomeIDs = joinHomesEdited
                 ? joinHomeIDs.intersection(listed)
@@ -627,6 +600,12 @@ final class HomeRoostViewModel: ObservableObject {
             output = "Bundled scripts/status.sh not found."
         }
         info = next
+    }
+
+    private func hubHomesKeptOutOfCopyableOutput(statusScript: URL, loaded: Bool) -> [HubHome] {
+        if !previewHomes.isEmpty { return previewHomes }
+        guard loaded else { return [] }
+        return HubHome.parse(runShell("/bin/bash \(shellQuote(statusScript.path)) --homes").text)
     }
 
     func copyOutput() {
@@ -647,8 +626,8 @@ final class HomeRoostViewModel: ObservableObject {
         isBusy = true
         output = "[\(title)] Running...\n"
 
-        // Admin runs are root; tell the scripts whose homed to change.
-        var parts = admin ? ["HOMEROOST_TARGET_UID=\(getuid())"] : []
+        let actOnSignedInUser = "HOMEROOST_TARGET_UID=\(getuid())"
+        var parts = admin ? [actOnSignedInUser] : []
         parts += ["/bin/bash", shellQuote(scriptURL.path)]
         for a in extraArgs {
             parts.append(shellQuote(a))
@@ -689,7 +668,6 @@ final class HomeRoostViewModel: ObservableObject {
         }
     }
 
-    /// Screenshot helper: two sample homes, the second one picked.
     func previewHubHomes() {
         previewHomes = [
             HubHome(id: "00000000-0000-0000-0000-000000000001", name: "Family Home", joined: false),
@@ -803,7 +781,6 @@ struct InstallConfirmSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // Header (matches main window hero card & seamless pill aesthetic)
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -854,7 +831,6 @@ struct InstallConfirmSheet: View {
                     .stroke(HRTheme.line.opacity(HRTheme.highContrast ? 1.0 : 0.85), lineWidth: HRTheme.borderWidth)
             )
 
-            // File list
             ChamferCard(cut: 12, cornerRadius: 6, padding: 14) {
                 Text("FILES WRITTEN · NO APPLE SYSTEM FILES MODIFIED")
                     .font(.system(size: 11, weight: .bold))
@@ -888,7 +864,6 @@ struct InstallConfirmSheet: View {
                 .padding(.top, 2)
             }
 
-            // Reversibility note
             HStack(alignment: .center, spacing: 9) {
                 TablerIcon(name: "shield-lock", size: 16)
                     .foregroundStyle(HRTheme.ok)
@@ -911,7 +886,6 @@ struct InstallConfirmSheet: View {
                 joinRiskBox
             }
 
-            // Buttons
             HStack(spacing: 10) {
                 Spacer()
                 Button {
@@ -1040,7 +1014,6 @@ struct WalkthroughSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // Header
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -1091,7 +1064,6 @@ struct WalkthroughSheet: View {
                     .stroke(HRTheme.line.opacity(HRTheme.highContrast ? 1.0 : 0.85), lineWidth: HRTheme.borderWidth)
             )
 
-            // Step content
             ChamferCard(cut: 12, cornerRadius: 6, padding: 14) {
                 switch vm.walkthroughStep {
                 case 0:
@@ -1197,7 +1169,6 @@ struct WalkthroughSheet: View {
             }
             .frame(minHeight: 196, alignment: .topLeading)
 
-            // Footer: centered progress dots independent of Skip / Back / Next widths
             ZStack {
                 HStack(spacing: 6) {
                     ForEach(0..<totalSteps, id: \.self) { idx in
@@ -1352,7 +1323,6 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Hero Header Card (neutral obsidian/slate so the night-teal bird logo pops)
             ChamferCard(fill: HRTheme.hero, border: HRTheme.line, striped: true, padding: 14) {
                 HStack(spacing: 10) {
                     BrandLogoBadge(size: 52)
@@ -1405,7 +1375,6 @@ struct ContentView: View {
                 }
             }
 
-            // Two-column info + actions
             HStack(alignment: .top, spacing: 12) {
                 ChamferCard(cut: 12, padding: 14) {
                     Text("THIS MAC")
@@ -1558,7 +1527,6 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity)
             }
 
-            // SIP warning banner (only when SIP is enabled or unknown)
             if vm.info.sipEnabled != false {
                 HStack(spacing: 0) {
                     Rectangle().fill(HRTheme.accent).frame(width: 4)
@@ -1583,7 +1551,6 @@ struct ContentView: View {
                 )
             }
 
-            // Status & Output card
             ChamferCard(cut: 12, padding: 13) {
                 HStack {
                     Text("STATUS & OUTPUT")
@@ -1623,7 +1590,6 @@ struct ContentView: View {
                 )
             }
 
-            // Footer
             HStack {
                 Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?") · Ad-hoc signed universal build (arm64 + x86_64) · Tested on macOS 15.8.x and 14.8.x")
                     .font(.system(size: 11.5))

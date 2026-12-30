@@ -1,6 +1,4 @@
 # shellcheck shell=bash
-# homed runs per user (gui/<uid>), but the app runs the scripts as root,
-# so find the signed-in user. Sets TARGET_UID, TARGET_USER and TARGET_HOME.
 
 resolve_target_user() {
   local uid="${HOMEROOST_TARGET_UID:-}"

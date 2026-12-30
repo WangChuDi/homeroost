@@ -21,7 +21,6 @@ jobs:
       - name: Lint the scripts
         run: shellcheck --severity=warning scripts/*.sh
       - name: Every commit is signed off
-        # The maintainer is exempt (CONTRIBUTING.md).
         if: github.event_name == 'pull_request' && github.event.pull_request.user.login != github.repository_owner
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -51,7 +50,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: false
 
-  # Build only. The tests need the real HomeKit framework on a physical macOS 15 Mac.
   build:
     runs-on: macos-15
     steps:

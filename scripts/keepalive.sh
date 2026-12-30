@@ -1,5 +1,4 @@
 #!/bin/bash
-# Optional, session-only APNs relay. Only the scoped PF anchor is ours.
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export LC_ALL=C
@@ -37,13 +36,14 @@ clear_rules() {
     rm -f "$dir/token"
 }
 
+route_new_connections_direct() {
+    [[ -s token ]] || return 0
+    pfctl -q -a "$anchor" -f /dev/null || true
+}
+
 finish_relay() {
     trap - EXIT
-    # Keep PF enabled while existing redirected sockets send their FINs.
-    # New connections can go direct as soon as the anchor is emptied.
-    if [[ -s token ]]; then
-        pfctl -q -a "$anchor" -f /dev/null || true
-    fi
+    route_new_connections_direct
     kill "$relay" 2>/dev/null || true
     wait "$relay" 2>/dev/null || true
     sleep 0.5
@@ -63,8 +63,7 @@ supervise() {
         sleep 0.1
     done
     [[ -f status ]]
-    # Match new root connections only. The unprivileged worker connects
-    # directly. Keeping state also leaves pre-existing sessions alone.
+    # Root only, so the worker (nobody) is not redirected to itself; existing connections keep their route.
     cat > rules <<'PF'
 rdr pass on lo0 inet proto tcp from any to 17.0.0.0/8 port 5223 -> 127.0.0.1 port 15223
 pass out quick on ! lo0 route-to lo0 inet proto tcp from any to 17.0.0.0/8 port 5223 user root flags S/SA keep state
@@ -72,7 +71,6 @@ PF
     pfctl -qn -a "$anchor" -f rules
     pfctl -sr 2>/dev/null | grep -F 'anchor "com.apple/*"' >/dev/null
     pfctl -sn 2>/dev/null | grep -F 'rdr-anchor "com.apple/*"' >/dev/null
-    # An empty anchor can persist until earlier TCP states expire.
     if [[ -n "$(pfctl -a "$anchor" -sr 2>/dev/null || true)" ||
           -n "$(pfctl -a "$anchor" -sn 2>/dev/null || true)" ]]; then
         echo "PF anchor already in use" >&2
@@ -89,7 +87,6 @@ PF
 
 stop() {
     if launchctl print "$job" >/dev/null 2>&1; then
-        # The job may already have disappeared between print and bootout.
         if ! launchctl bootout "$job" && launchctl print "$job" >/dev/null 2>&1; then
             echo "Could not unload the APNs relay. Retry Stop." >&2
             return 1

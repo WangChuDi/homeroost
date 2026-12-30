@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install libhomeroost.dylib into the sandbox-allowed /Library/Apple/usr/lib path
-# and swap gui/$UID/com.apple.homed to load it via DYLD_INSERT_LIBRARIES.
-# Usage: ./install.sh [--persist] [--all-homes=<UUID,UUID|ALL> --accept-risk] [/path/to/libhomeroost.dylib]
-#   --all-homes  also join these homes that already have an Apple TV or HomePod (experimental).
-
 PERSIST=0
 ALL_HOMES=""
 ACCEPT_RISK=0
@@ -16,6 +11,10 @@ for arg in "$@"; do
     --persist) PERSIST=1 ;;
     --all-homes=*) ALL_HOMES="${arg#--all-homes=}" ;;
     --accept-risk) ACCEPT_RISK=1 ;;
+    -h|--help)
+      echo "Usage: $0 [--persist] [--all-homes=<UUID,...|ALL> --accept-risk] [/path/to/libhomeroost.dylib]"
+      exit 0
+      ;;
     --*) echo "ERROR: unknown option $arg" >&2; exit 1 ;;
     *) DYLIB_SRC="$arg" ;;
   esac
