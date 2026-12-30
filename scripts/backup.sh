@@ -48,7 +48,7 @@ fi
 mkdir -p "${OUT_DIR}/dylib" "${OUT_DIR}/support" "${OUT_DIR}/launchagents"
 
 if [[ -f "$INSTALL_PATH" ]]; then
-  cp -p "$INSTALL_PATH" "${OUT_DIR}/dylib/libhomeroost.dylib"
+  cp "$INSTALL_PATH" "${OUT_DIR}/dylib/libhomeroost.dylib"
 fi
 
 if [[ -d "$SUPPORT_DIR" ]]; then

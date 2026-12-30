@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The app can now update itself from GitHub releases. Choose how often to check (or never), whether to install automatically (off by default) and whether to include test builds. It never touches the installed hub.
+- Fixed Back Up stopping after the first file on a Mac with the hub installed, which left a backup without its settings. Take a new backup after updating.
 - Added an experimental, opt-in APNs keepalive for networks where idle Apple push connections stall. Off by default, ends on Stop or restart. Thanks @WangChuDi.
 - Added macOS 14 support. Without `HMDResidentDeviceManagerRoarV3`, a failed primary discovery now elects this Mac when it is the only resident of a home you own.
 - Added an experimental, untested opt-in to also join homes that already have an Apple TV or HomePod: a per-home picker under Experimental settings in the app with a risk warning you must accept, `install.sh --all-homes=<UUID,…|ALL> --accept-risk`, and a list of those homes in `status.sh`. Homes are still skipped by default, and `HOMEROOST_PERSIST_RESIDENT_HOME_UUID=ALL` never writes records into a home that has another hub.
