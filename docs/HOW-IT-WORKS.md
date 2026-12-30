@@ -23,7 +23,7 @@ When `HOMEROOST_PERSIST_RESIDENT_HOME_UUID=<UUID|ALL>` is set, HomeRoost writes 
 
 | Path | What it holds |
 | :--- | :--- |
-| `src/homeroost.m` | The library (27 Objective-C runtime hooks on macOS 15) |
+| `src/homeroost.m` | The library (28 Objective-C runtime hooks on macOS 15) |
 | `tests/test_shim.m` | The 7-scenario test harness |
 | `tests/test_updates.swift` | Tests for app updates |
 | `tests/test_keepalive.pl` | Tests for the APNs keepalive relay |

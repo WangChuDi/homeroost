@@ -186,6 +186,52 @@ static void check_self_event_router(BOOL expectInjected) {
     check_long("router.ownAccessoryGetsClient", router_clients_for_accessory(controller, queue, YES), expectInjected ? 0 : 1);
 }
 
+typedef NS_ENUM(NSInteger, HKMatterMode) { HKMatterModeRemote = 1, HKMatterModeLocal = 2 };
+
+@interface HKMatterHomeStub : HKRouterStub
+@property BOOL primaryIsSelf;
+@property BOOL primaryIsReachable;
+@property (strong) NSUUID *uuid;
+@end
+@implementation HKMatterHomeStub
+- (BOOL)isKindOfClass:(Class)cls { return YES; }
+- (NSArray *)homes { return @[self]; }
+- (id)primaryResident { return self; }
+- (BOOL)isCurrentDevice { return self.primaryIsSelf; }
+- (BOOL)isReachable { return self.primaryIsReachable; }
+- (BOOL)_isResidentNativeMatterCapable:(id)resident { return YES; }
+- (BOOL)shouldSendMatterCommandsToResident {
+    SEL sel = _cmd;
+    IMP appleOrHook = class_getMethodImplementation(objc_getClass("HMDHome"), sel);
+    return ((BOOL (*)(id, SEL))appleOrHook)(self, sel);
+}
+@end
+
+static long matter_mode(BOOL primaryIsSelf, BOOL primaryIsReachable) {
+    static NSMutableArray *alive;
+    alive = alive ?: [NSMutableArray array];
+    HKMatterHomeStub *home = [HKMatterHomeStub new];
+    home.uuid = [NSUUID UUID];
+    home.primaryIsSelf = primaryIsSelf;
+    home.primaryIsReachable = primaryIsReachable;
+    id listener = ((id (*)(id, SEL, id))objc_msgSend)(call_id(objc_getClass("HMDMatterXPCListener"), "alloc"),
+                                                      sel_registerName("initWithHomeManager:"), home);
+    [alive addObject:home];
+    [alive addObject:listener];
+    return ((long (*)(id, SEL, id))objc_msgSend)(listener, sel_registerName("runningModeForHomeUUID:"), home.uuid);
+}
+
+static void check_matter_mode(BOOL expectLocalOnPrimary) {
+    if (![objc_getClass("HMDHome") instancesRespondToSelector:sel_registerName("shouldSendMatterCommandsToResident")] ||
+        ![objc_getClass("HMDMatterXPCListener") instancesRespondToSelector:sel_registerName("runningModeForHomeUUID:")]) {
+        printf("SKIP: Matter running mode not present on this OS\n");
+        return;
+    }
+    check_long("matter.thisMacIsPrimary", matter_mode(YES, YES), expectLocalOnPrimary ? HKMatterModeLocal : HKMatterModeRemote);
+    check_long("matter.otherHubIsPrimary", matter_mode(NO, YES), HKMatterModeRemote);
+    check_long("matter.otherHubUnreachable", matter_mode(NO, NO), HKMatterModeLocal);
+}
+
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         BOOL loadViaBundle = NO;
@@ -360,6 +406,7 @@ int main(int argc, const char *argv[]) {
 
         check_lone_election(expectInjected);
         check_self_event_router(expectInjected);
+        check_matter_mode(expectInjected && !isMatterDisabled);
 
         if (gFailures > 0) {
             fprintf(stderr, "FAILED: %d assertion(s) failed\n", gFailures);

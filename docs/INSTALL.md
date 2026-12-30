@@ -15,7 +15,7 @@
 
 ```bash
 make universal   # builds build/libhomeroost.dylib (x86_64 + arm64e), ad-hoc signed
-make test        # runs all 7 test scenarios (245 assertions)
+make test        # runs all 7 test scenarios (266 assertions)
 ```
 
 If you are building on an `x86_64` Mac for an Apple Silicon target Mac, also build the `arm64e` test binary:
@@ -67,7 +67,7 @@ Confirm:
 - `homed` PID is running with `DYLD_INSERT_LIBRARIES => /Library/Apple/usr/lib/libhomeroost.dylib`
 - `lsof` lists `/Library/Apple/usr/lib/libhomeroost.dylib`
 - Zero crash reports in `DiagnosticReports`
-- `os_log` shows `installed 27 hooks` (macOS 15), `Initialize resident mesh: YES`, and `Set presence payload: <private> completed with error: (null)`.
+- `os_log` shows `installed 28 hooks` (macOS 15), `Initialize resident mesh: YES`, and `Set presence payload: <private> completed with error: (null)`.
 
 ---
 
