@@ -15,10 +15,11 @@ If you used `HOMEROOST_PERSIST_RESIDENT_HOME_UUID`, pass `--clean-persisted` to 
 ```
 
 What it does:
-1. Unloads and deletes `~/Library/LaunchAgents/dev.anhpham.homeroost.loader.plist` (if `--persist` was installed).
-2. Unloads `/Library/Application Support/homeroost/com.apple.homed.plist`.
-3. Bootstraps and kickstarts stock `/System/Library/LaunchAgents/com.apple.homed.plist`.
-4. Deletes `/Library/Apple/usr/lib/libhomeroost.dylib` and `/Library/Application Support/homeroost/`.
+1. Stops the optional APNs keepalive if it is running.
+2. Unloads and deletes `~/Library/LaunchAgents/dev.anhpham.homeroost.loader.plist` (if `--persist` was installed).
+3. Unloads `/Library/Application Support/homeroost/com.apple.homed.plist`.
+4. Bootstraps and kickstarts stock `/System/Library/LaunchAgents/com.apple.homed.plist`.
+5. Deletes `/Library/Apple/usr/lib/libhomeroost.dylib` and `/Library/Application Support/homeroost/`.
 
 Verify stock state:
 

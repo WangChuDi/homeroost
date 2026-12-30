@@ -57,7 +57,7 @@ Only the lines that matter.
 
 1. Open an issue first, unless it is a typo.
 2. Keep the change small. Leave unrelated code alone.
-3. Run `make universal`, `make test` on macOS 15, and `./scripts/check-repo.sh`.
+3. Run `make universal`, `make test` on macOS 15, `make test_updates` if you changed the updater, and `./scripts/check-repo.sh`.
 4. If you changed `src/` or the install scripts, test on a real hub Mac. "It builds" is not a test.
 5. Name commits `area: short summary`, under 72 characters. Example: `install: check SIP before copying files`.
 6. Sign off every commit with `git commit -s`. This confirms the [Developer Certificate of Origin](https://developercertificate.org): you wrote the change or have the right to submit it.

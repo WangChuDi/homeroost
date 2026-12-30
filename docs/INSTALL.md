@@ -1,4 +1,4 @@
-# Install & Upgrade Guide (macOS 15.8.x)
+# Install & Upgrade Guide (macOS 15.8.x and 14.8.x)
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@
 
 ```bash
 make universal   # builds build/libhomeroost.dylib (x86_64 + arm64e), ad-hoc signed
-make test        # runs all 6 test scenarios (186 assertions)
+make test        # runs all 7 test scenarios (245 assertions)
 ```
 
 If you are building on an `x86_64` Mac for an Apple Silicon target Mac, also build the `arm64e` test binary:
@@ -67,10 +67,12 @@ Confirm:
 - `homed` PID is running with `DYLD_INSERT_LIBRARIES => /Library/Apple/usr/lib/libhomeroost.dylib`
 - `lsof` lists `/Library/Apple/usr/lib/libhomeroost.dylib`
 - Zero crash reports in `DiagnosticReports`
-- `os_log` shows `installed 24 hooks`, `Initialize resident mesh: YES`, and `Set presence payload: <private> completed with error: (null)`.
+- `os_log` shows `installed 27 hooks` (macOS 15), `Initialize resident mesh: YES`, and `Set presence payload: <private> completed with error: (null)`.
 
 ---
 
 ## 5. Upgrade to a Newer Build
 
-Re-run `install.sh` (with `--persist` if you want persistence kept) pointing at the newly built `libhomeroost.dylib`. Taking a backup first via [`backup.sh`](BACKUP-RESTORE.md) is recommended.
+**With the app:** update HomeRoost (see [Updates](USAGE.md#updates)), click **Back Up**, then **Install Hub**. Updating the app alone does not change the installed hub.
+
+**From source:** re-run `install.sh` (with `--persist` if you want persistence kept) pointing at the newly built `libhomeroost.dylib`. Taking a backup first via [`backup.sh`](BACKUP-RESTORE.md) is recommended.

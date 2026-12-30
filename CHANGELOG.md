@@ -1,16 +1,24 @@
 # 📝 Changelog
 
-## Unreleased
+## 0.1.3 (2026-12-30)
 
 - The app can now update itself from GitHub releases. Choose how often to check (or never), whether to install automatically (off by default) and whether to include test builds. It never touches the installed hub.
 - Fixed Back Up stopping after the first file on a Mac with the hub installed, which left a backup without its settings. Take a new backup after updating.
 - Added an experimental, opt-in APNs keepalive for networks where idle Apple push connections stall. Off by default, ends on Stop or restart. Thanks @WangChuDi.
+
+## 0.1.2 (2026-12-22)
+
 - Added macOS 14 support. Without `HMDResidentDeviceManagerRoarV3`, a failed primary discovery now elects this Mac when it is the only resident of a home you own.
+
+## 0.1.1 (2026-12-22)
+
 - Added an experimental, untested opt-in to also join homes that already have an Apple TV or HomePod: a per-home picker under Experimental settings in the app with a risk warning you must accept, `install.sh --all-homes=<UUID,…|ALL> --accept-risk`, and a list of those homes in `status.sh`. Homes are still skipped by default, and `HOMEROOST_PERSIST_RESIDENT_HOME_UUID=ALL` never writes records into a home that has another hub.
 - Fixed `homed` logging "cannot send message to ourselves" about every 2 minutes on a hub with persisted records: it no longer opens a resident event router to this Mac's own media accessory. Covered by a new `test_shim` check that fails without the fix.
 - Fixed Install Hub in the app doing nothing (#7): the admin prompt ran the scripts as root, so they restarted root's `homed` (`gui/0`) instead of the signed-in user's. The scripts now act on the signed-in user, and print which user and `homed` state they changed.
 - Fixed the app replacing the install output with the status output, which hid install errors.
 - The app shows its version in the footer, and the version now follows the releases (`0.1.1`).
+
+## 0.1.0 (2026-12-19)
 
 - Fixed StatusKit `Failed to create state domain data from record` error by default with a 1-byte empty OPACK `ddp` payload (opt out via `HOMEROOST_DISABLE_DDP_FIX=1`).
 - Added opt-in CoreData/CloudKit persistence (`HOMEROOST_PERSIST_RESIDENT_HOME_UUID`) and reversal (`HOMEROOST_REMOVE_PERSISTED_HOME_UUID`, `scripts/uninstall.sh --clean-persisted`) linking `MKFResident` and `MKFAppleMediaAccessory` so unmodified macOS 26 clients show the hub as reachable with the Apple TV icon (`hasCapableResident = YES`, no `"Software Update Required"`, no `"No Response"`).

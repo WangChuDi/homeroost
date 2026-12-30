@@ -17,13 +17,15 @@ When `HOMEROOST_PERSIST_RESIDENT_HOME_UUID=<UUID|ALL>` is set, HomeRoost writes 
 
 ## Why SIP must be off (at least for setup)
 
-`homed` is part of macOS. With SIP on, macOS does not load outside libraries into it. Whether SIP can be turned back on permanently after one-time persistence is currently being tested (see the README roadmap).
+`homed` is part of macOS. With SIP on, macOS does not load outside libraries into it. After saving the hub records once, one Mac mini M2 (macOS 15.8.1) stayed the hub with SIP turned back on. Other Macs have not been tested.
 
 ## Where to look
 
 | Path | What it holds |
 | :--- | :--- |
-| `src/homeroost.m` | The library (26 Objective-C runtime hooks) |
+| `src/homeroost.m` | The library (27 Objective-C runtime hooks on macOS 15) |
 | `tests/test_shim.m` | The 7-scenario test harness |
-| `mac-app/` | Native universal SwiftUI app + `.dmg` packaging script |
-| `scripts/` | Install, status, backup, restore, uninstall |
+| `tests/test_updates.swift` | Tests for app updates |
+| `tests/test_keepalive.pl` | Tests for the APNs keepalive relay |
+| `mac-app/` | Native universal SwiftUI app, its updater and the `.dmg` packaging script |
+| `scripts/` | Install, status, backup, restore, uninstall, and the optional APNs keepalive |
