@@ -29,7 +29,8 @@ UID_NUM="${TARGET_UID}"
 LOADER_PLIST="${TARGET_HOME}/Library/LaunchAgents/dev.anhpham.homeroost.loader.plist"
 
 if [[ -d /private/var/db/dev.anhpham.homeroost.apns ]]; then
-  sudo /bin/bash "$(dirname "${BASH_SOURCE[0]}")/keepalive.sh" stop
+  sudo /bin/bash "$(dirname "${BASH_SOURCE[0]}")/keepalive.sh" stop ||
+    echo "WARNING: could not stop APNs keepalive. Restart this Mac to clear it." >&2
 fi
 
 if [[ "$CLEAN_PERSISTED" -eq 1 && -f "${INSTALL_PATH}" && -f "${OVERRIDE_PLIST}" ]]; then
