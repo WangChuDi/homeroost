@@ -26,7 +26,7 @@ status() {
 }
 
 clear_rules() {
-    [[ -f "$dir/token" ]] || return 0
+    [[ -s "$dir/token" ]] || return 0
     local token
     token="$(cat "$dir/token")"
     [[ "$token" =~ ^[0-9]+$ ]] || return 1
@@ -101,7 +101,7 @@ stop() {
         sleep 0.1
     done
     clear_rules
-    rm -f "$dir"/{apns-relay.pl,keepalive.sh,job.plist,ready,rules,status,status.new,boot,error}
+    rm -f "$dir"/{apns-relay.pl,keepalive.sh,job.plist,token,ready,rules,status,status.new,boot,error}
     rmdir "$dir"
 }
 
