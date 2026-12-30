@@ -14,7 +14,7 @@ A healthy, active Mac hub shows **all five** of these signals:
 1. `launchctl print gui/$(id -u)/com.apple.homed` shows `path = /Library/Application Support/homeroost/com.apple.homed.plist` and `DYLD_INSERT_LIBRARIES => /Library/Apple/usr/lib/libhomeroost.dylib`.
 2. `lsof -p <homed_pid> | grep homeroost` shows `/Library/Apple/usr/lib/libhomeroost.dylib` mapped (`txt`).
 3. Zero recent crash reports in `~/Library/Logs/DiagnosticReports/homed*` or `/Library/Logs/DiagnosticReports/homed*`.
-4. `os_log` (`subsystem == "dev.anhpham.homeroost"`) shows `installed 27 hooks` (macOS 15), `local HMDDeviceCapabilities model mutated`, `residentEnabledState orig=0 -> forcing 2`, `findResidents injected local HMDResidentDevice`, and `_startActingAsResident entered!`.
+4. `os_log` (`subsystem == "dev.anhpham.homeroost"`) shows `installed 28 hooks` (macOS 15), `local HMDDeviceCapabilities model mutated`, `residentEnabledState orig=0 -> forcing 2`, `findResidents injected local HMDResidentDevice`, and `_startActingAsResident entered!`.
 5. `os_log` (`process == "homed"`) shows `Initialize resident mesh: YES`, `Became primary resident`, and `Set presence payload: <private> completed with error: (null)`.
 
 ---

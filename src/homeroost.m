@@ -217,9 +217,13 @@ DEFINE_LOCAL_CAP_HOOK(hook_supportsResidentFirmwareUpdate, gOrigSupportsResident
 DEFINE_LOCAL_CAP_HOOK(hook_supportsEventLog, gOrigSupportsEventLog)
 DEFINE_LOCAL_CAP_HOOK(hook_supportsWakeOnLAN, gOrigSupportsWakeOnLAN)
 
-static BOOL hook_supportsNativeMatter(id self, SEL _cmd) {
+static BOOL hk_is_matter_disabled(void) {
     const char *disableMatter = getenv("HOMEROOST_DISABLE_MATTER");
-    if (disableMatter && strcmp(disableMatter, "1") == 0) {
+    return disableMatter && strcmp(disableMatter, "1") == 0;
+}
+
+static BOOL hook_supportsNativeMatter(id self, SEL _cmd) {
+    if (hk_is_matter_disabled()) {
         return gOrigSupportsNativeMatter ? gOrigSupportsNativeMatter(self, _cmd) : NO;
     }
     if (hk_is_local_caps(self)) {
@@ -823,6 +827,26 @@ static id hk_msg_id(id obj, const char *selName) {
     return [obj respondsToSelector:sel] ? ((id (*)(id, SEL))objc_msgSend)(obj, sel) : nil;
 }
 
+static BoolIMP gOrigShouldSendMatterCommandsToResident = NULL;
+
+static BOOL hk_this_mac_is_primary_resident(id home) {
+    @try {
+        return hk_bool_msg(hk_msg_id(home, "primaryResident"), "isCurrentDevice");
+    } @catch (NSException *ex) {
+        os_log_error(hk_log(), "[homeroost] primary resident check failed: %{public}@", ex.reason);
+        return NO;
+    }
+}
+
+// Apple never checks whether the primary resident is this Mac, so homed would send Matter commands to itself.
+static BOOL hook_home_shouldSendMatterCommandsToResident(id self, SEL _cmd) {
+    BOOL orig = gOrigShouldSendMatterCommandsToResident ? gOrigShouldSendMatterCommandsToResident(self, _cmd) : NO;
+    if (!orig || hk_is_matter_disabled() || hk_is_user_disabled() || !hk_this_mac_is_primary_resident(self)) return orig;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ os_log(hk_log(), "[homeroost] running Matter on this Mac, it is the primary resident"); });
+    return NO;
+}
+
 static id hk_lone_local_resident(id manager) {
     if (hk_is_user_disabled() || hk_is_killswitch_active()) return nil;
     if (!hk_bool_msg(hk_msg_id(manager, "home"), "isOwnerUser")) return nil;
@@ -916,6 +940,7 @@ static void hk_install_hooks_if_ready(void) {
 
         Class homeCls = objc_getClass("HMDHome");
         if (hk_swizzle_instance(homeCls, "setHomeHubState:", (IMP)hook_home_setHomeHubState, (IMP *)&gOrigSetHomeHubState)) hooked++;
+        if (hk_swizzle_instance(homeCls, "shouldSendMatterCommandsToResident", (IMP)hook_home_shouldSendMatterCommandsToResident, (IMP *)&gOrigShouldSendMatterCommandsToResident)) hooked++;
 
         Class roarV3Cls = objc_getClass("HMDResidentDeviceManagerRoarV3");
         if (hk_swizzle_instance(roarV3Cls, "_startActingAsResident", (IMP)hook_roarV3_startActingAsResident, (IMP *)&gOrigStartActingAsResident)) hooked++;

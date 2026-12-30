@@ -1,5 +1,9 @@
 # 📝 Changelog
 
+## Unreleased
+
+- Fixed Matter accessories showing "No Response" when this Mac is the main hub: `homed` tried to pass Matter commands on to itself. Homes led by another hub are unchanged. `HOMEROOST_DISABLE_MATTER=1` turns this off.
+
 ## 0.1.3 (2026-12-30)
 
 - The app can now update itself from GitHub releases. Choose how often to check (or never), whether to install automatically (off by default) and whether to include test builds. It never touches the installed hub.
