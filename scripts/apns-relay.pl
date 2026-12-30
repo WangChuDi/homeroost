@@ -7,7 +7,6 @@ use POSIX qw(setuid setgid WNOHANG _exit);
 use Socket qw(IPPROTO_TCP TCP_NODELAY SOL_SOCKET SO_KEEPALIVE);
 use Errno qw(EAGAIN EWOULDBLOCK EINTR);
 
-# Darwin TCP socket options, in seconds except for the retry count.
 use constant TCP_KEEPALIVE => 0x10;
 use constant TCP_KEEPINTVL => 0x101;
 use constant TCP_KEEPCNT   => 0x102;
@@ -33,8 +32,6 @@ sub configure {
     }
 }
 
-# Match both endpoints of a live loopback redirect. Never accept a destination
-# from client data, a direct connection to the listener, or a stale PF state.
 sub find_target {
     my ($states, $peer) = @_;
     my $target;
@@ -60,8 +57,6 @@ sub retry_io {
     return $! == EAGAIN || $! == EWOULDBLOCK || $! == EINTR;
 }
 
-# Bound each direction to one buffer. An upstream stall must not prevent
-# responses travelling in the opposite direction.
 sub pump {
     my ($left, $right) = @_;
     my @ends = ($left, $right);
@@ -113,15 +108,17 @@ sub pump {
     }
 }
 
-sub relay {
-    my ($client, $ip, $idle, $notify) = @_;
-    # Outbound PF matches UID 0 only. Drop privileges before opening the
-    # upstream socket so it cannot be diverted back to our listener.
+sub drop_root_so_pf_skips_upstream {
     my ($uid, $gid) = (getpwnam('nobody'))[2, 3];
     die "Missing nobody account" unless $uid && $gid;
     $) = "$gid $gid";
     setgid($gid) == 0 && setuid($uid) == 0 && $> == $uid && $< == $uid
         or die "Could not drop privileges";
+}
+
+sub relay {
+    my ($client, $ip, $idle, $notify) = @_;
+    drop_root_so_pf_skips_upstream();
     $SIG{PIPE} = 'IGNORE';
     my $upstream = IO::Socket::INET->new(
         PeerAddr => $ip, PeerPort => 5223, Proto => 'tcp', Timeout => 6,
@@ -170,8 +167,7 @@ sub serve {
             my $client = $listener->accept or next;
             next if keys(%children) >= 8 || $client->peerhost eq '127.0.0.1';
             my $target = original_target($client);
-            # A client may close before the state snapshot. Repeated misses
-            # indicate an incompatible PF format, so revert to direct routing.
+            # Repeated misses mean an unknown PF format: exit so traffic goes direct again.
             if (!$target) {
                 die "Missing APNs redirect states" if ++$misses >= 3;
                 next;
@@ -198,7 +194,6 @@ sub serve {
             my $pending = delete $children{$pid};
             if (defined $pending) {
                 $watch->remove($pending);
-                # A short-lived worker can exit before we read its ready byte.
                 die "Relay startup failed, reverting to direct connections" if $failed;
             }
         }

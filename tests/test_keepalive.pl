@@ -40,7 +40,6 @@ if ($^O eq 'darwin') {
     }
 }
 
-# Exercise partial writes and the reverse direction after a half-close.
 alarm 15;
 socketpair(my $a, my $b, AF_UNIX, SOCK_STREAM, PF_UNSPEC) or die $!;
 socketpair(my $c, my $d, AF_UNIX, SOCK_STREAM, PF_UNSPEC) or die $!;

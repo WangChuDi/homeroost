@@ -1,7 +1,3 @@
-// homeroost.m — macOS 15.8.x HomeKit remote hub capability shim for com.apple.homed
-// Pure Objective-C runtime swizzling (no MobileSubstrate dependency).
-// Scoped to the local HMDDeviceCapabilities singleton so remote non-hub devices stay untouched.
-
 #import <Foundation/Foundation.h>
 #import <dlfcn.h>
 #import <mach-o/dyld.h>
@@ -353,7 +349,6 @@ static BOOL hk_env_matches_home(const char *envName, NSString *homeUUIDStr, BOOL
     return [target caseInsensitiveCompare:homeUUIDStr] == NSOrderedSame;
 }
 
-// HOMEROOST_ALL_HOMES: comma-separated home UUIDs, or ALL (1 is kept for old installs).
 static BOOL hk_all_homes_includes(NSString *homeUUIDStr) {
     const char *env = getenv("HOMEROOST_ALL_HOMES");
     if (!env || env[0] == '\0' || !homeUUIDStr) return NO;
@@ -367,7 +362,6 @@ static BOOL hk_all_homes_includes(NSString *homeUUIDStr) {
     return NO;
 }
 
-// One line per home and homed start, so status.sh and the app can list homes that already have a hub.
 static void hk_log_home_with_hub_once(id home, NSString *homeUUIDStr, NSUInteger otherHubs, BOOL joined) {
     static NSMutableSet *seen;
     static dispatch_once_t once;
@@ -480,7 +474,6 @@ static void hk_sync_persisted_resident_if_enabled(id home, id currentDevice, NSD
                 return;
             }
 
-            // Persist / update MKFAppleMediaAccessory + MKFResident linked 1-to-1
             SEL matAccSel = sel_registerName("materializeOrCreateAccessoriesRelationOfTypeAppleMediaAccessoryWithModelID:createdNew:");
             SEL matResSel = sel_registerName("materializeOrCreateResidentsRelationWithModelID:createdNew:");
             if (![mkfHome respondsToSelector:matAccSel] || ![mkfHome respondsToSelector:matResSel]) {
@@ -590,13 +583,11 @@ static NSArray *hook_roarBackingStore_findResidents(id self, SEL _cmd, id curren
         return orig;
     }
 
-    // Handle explicit removal even if orig already contains a persisted resident
     const char *removeEnv = getenv("HOMEROOST_REMOVE_PERSISTED_HOME_UUID");
     if (removeEnv && removeEnv[0] != '\0') {
         hk_sync_persisted_resident_if_enabled(home, currentDevice, nil, @"Mac mini");
     }
 
-    // Homes with another hub (Apple TV, HomePod) stay untouched unless picked in HOMEROOST_ALL_HOMES.
     NSUInteger otherHubs = 0;
     for (id r in orig) {
         if (!hk_bool_msg(r, "isCurrentDevice")) otherHubs++;
@@ -610,7 +601,6 @@ static NSArray *hook_roarBackingStore_findResidents(id self, SEL _cmd, id curren
         if (!joined) return orig;
     }
 
-    // Check if currentDevice is already in orig
     for (id r in orig) {
         if (hk_bool_msg(r, "isCurrentDevice")) {
             return orig;
@@ -644,9 +634,10 @@ static NSArray *hook_roarBackingStore_findResidents(id self, SEL _cmd, id curren
         }
     }
 
-    // Opt-in CoreData/CloudKit persistence for a targeted home UUID
-    // Persisted records sync to everyone in the home, so a home with another hub needs its own UUID, not ALL.
-    if (otherHubs == 0 || hk_env_matches_home("HOMEROOST_PERSIST_RESIDENT_HOME_UUID", homeUUIDStr, NO)) {
+    // Persisted records sync to everyone in the home.
+    BOOL isOnlyHub = otherHubs == 0;
+    BOOL homeNamedByUUID = hk_env_matches_home("HOMEROOST_PERSIST_RESIDENT_HOME_UUID", homeUUIDStr, NO);
+    if (isOnlyHub || homeNamedByUUID) {
         hk_sync_persisted_resident_if_enabled(home, currentDevice, rawCapData, devName);
     }
 
@@ -824,7 +815,7 @@ static BOOL hk_swizzle_class(Class cls, const char *selName, IMP replacement, IM
     return YES;
 }
 
-// Without RoarV3 (macOS 14), discovery only asks other devices, so a lone Mac is never elected.
+// macOS 14 discovery only asks other devices, so a lone Mac is never elected.
 static void (*gOrigStartRetryTimer)(id, SEL) = NULL;
 
 static id hk_msg_id(id obj, const char *selName) {
@@ -859,8 +850,7 @@ static void hook_discovery_startRetryTimer(id self, SEL _cmd) {
     }
 }
 
-// An Apple TV knows its own accessory and never opens an event client to itself. This Mac does not,
-// so its persisted media accessory got a resident client that messages ourselves every ~2 minutes.
+// Apple opens an event client for the persisted accessory, which would message this Mac forever.
 static BOOL hk_accessory_is_this_mac(id controller, id accessoryUUID) {
     @try {
         Ivar dsIvar = class_getInstanceVariable(object_getClass(controller), "_dataSource");
@@ -1001,11 +991,9 @@ static void hk_init(void) {
         return;
     }
 
-    // Swizzle NSBundle load paths in case homed loads HomeKitDaemon via NSBundle
     Class bundleCls = [NSBundle class];
     hk_swizzle_instance(bundleCls, "load", (IMP)hook_bundle_load, (IMP *)&gOrigBundleLoad);
     hk_swizzle_instance(bundleCls, "loadAndReturnError:", (IMP)hook_bundle_loadAndReturnError, (IMP *)&gOrigBundleLoadAndReturnError);
 
-    // Backup for images loaded via other mechanisms; primary triggers are DYLD_INTERPOSE(dlopen) and NSBundle
     _dyld_register_func_for_add_image(hk_add_image_callback);
 }

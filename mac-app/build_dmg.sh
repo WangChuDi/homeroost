@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build universal HomeRoost.app (arm64 + x86_64) with Chamfer + Tabler assets
-# and package build/HomeRoost.dmg using dmgbuild (with hdiutil fallback).
-
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="${ROOT}/build"
 APP_DIR="${BUILD_DIR}/HomeRoost.app"

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --homes: only list homes that already have a hub, with names (read by the app, not for pasting).
 HOMES_ONLY=0
 [[ "${1:-}" == "--homes" ]] && HOMES_ONLY=1
 

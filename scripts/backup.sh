@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Back up the current homeroost installation, LaunchAgent override,
-# persistence loader, and com.apple.homed defaults to a timestamped directory.
-# Usage: ./backup.sh [--dry-run] [--out <backup-dir>]
-
 DRY_RUN=0
 OUT_DIR=""
 

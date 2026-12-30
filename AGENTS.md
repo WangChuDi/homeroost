@@ -35,5 +35,5 @@ Read this file, [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE
 - The library must do nothing outside `homed`, and the kill switch must always work.
 - Keep other devices and existing hubs untouched by default.
 - If a class or method is missing, log it and carry on. Never crash `homed`.
-- Comments explain why, not what changed.
+- Let names say what the code does. Comment only a reason a name cannot carry, in one line. No issue or pull request numbers.
 - Never add anything from the "Never submit" list.

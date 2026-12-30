@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Restore a homeroost backup created by backup.sh.
-# Usage: ./restore.sh [--dry-run] [--with-defaults] <backup-dir>
-
 DRY_RUN=0
 WITH_DEFAULTS=0
 BACKUP_DIR=""

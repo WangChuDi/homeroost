@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Uninstall libhomeroost.dylib and restore stock /System/Library/LaunchAgents/com.apple.homed.plist
-# Usage: ./uninstall.sh [--clean-persisted]
-
 CLEAN_PERSISTED=0
 for arg in "$@"; do
   case "$arg" in

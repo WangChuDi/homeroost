@@ -1,9 +1,3 @@
-// test_shim.m — Baseline, injected, and edge-case verification for libhomeroost.dylib on macOS 15.8.x
-//
-// CLI flags:
-//   --load-via-bundle   Load HomeKitDaemon.framework via NSBundle instead of dlopen()
-//   --expect-baseline   Force expected state to baseline (0) even if dylib is inserted
-
 #import <Foundation/Foundation.h>
 #import <dispatch/dispatch.h>
 #import <dlfcn.h>
@@ -52,7 +46,6 @@ static BOOL is_macos14(void) {
     return ![NSProcessInfo.processInfo isOperatingSystemAtLeastVersion:(NSOperatingSystemVersion){15, 0, 0}];
 }
 
-// Some capability selectors only exist on macOS 15+; on 15+ a missing one is a failure.
 static void check_cap(id caps, const char *selName, BOOL expected) {
     char label[160];
     snprintf(label, sizeof(label), "local.%s", selName);
@@ -80,7 +73,6 @@ static void check_hook_binding(const char *clsName, const char *selName, BOOL ex
     check_bool(label, inShim, expectHooked);
 }
 
-// macOS 14 lone-resident election: fail Apple's real discovery manager, with a stubbed resident manager.
 static id gStubElected = nil;
 static NSArray *gStubResidents = nil;
 static BOOL gStubOwner = YES;
@@ -138,8 +130,6 @@ static void check_lone_election(BOOL expectInjected) {
     check_bool("election.notOwner", run_discovery(@[me], NO) != nil, NO);
 }
 
-// Resident event router: Apple's real controller with stub collaborators. A resident client
-// for this Mac's own accessory messages itself forever, so it must not be created.
 static int gRouterClientsMade = 0;
 static BOOL gRouterDeviceIsSelf = NO;
 
@@ -157,7 +147,6 @@ static BOOL gRouterDeviceIsSelf = NO;
     gRouterClientsMade++;
     return [HKRouterStub new];
 }
-// Everything else Apple asks of a collaborator answers nil / NO.
 - (NSMethodSignature *)methodSignatureForSelector:(SEL)sel {
     return [super methodSignatureForSelector:sel] ?: [NSMethodSignature signatureWithObjCTypes:"@@:@@@@"];
 }
@@ -223,7 +212,6 @@ int main(int argc, const char *argv[]) {
                isDisabled,
                isMatterDisabled);
 
-        // Edge case 4: exercise either dlopen() or NSBundle load path
         if (loadViaBundle) {
             NSBundle *hmfBundle = [NSBundle bundleWithPath:@"/System/Library/PrivateFrameworks/HMFoundation.framework"];
             NSBundle *hkdBundle = [NSBundle bundleWithPath:@"/System/Library/PrivateFrameworks/HomeKitDaemon.framework"];
@@ -246,7 +234,6 @@ int main(int argc, const char *argv[]) {
             return 2;
         }
 
-        // Edge case 5a: concurrent multi-threaded singleton access & idempotency
         void *ptrs[8] = {0};
         BOOL capsRes[8] = {0};
         void **ptrsPtr = ptrs;
@@ -271,7 +258,6 @@ int main(int argc, const char *argv[]) {
             return 2;
         }
 
-        // Core local HMDDeviceCapabilities checks
         check_bool("local.isResidentCapable", call_bool(localCaps, "isResidentCapable"), expectInjected);
         check_bool("local.isRemoteGatewayCapable", call_bool(localCaps, "isRemoteGatewayCapable"), expectInjected);
         check_cap(localCaps, "supportsHomeHub", expectInjected);
@@ -282,11 +268,9 @@ int main(int argc, const char *argv[]) {
         check_cap(localCaps, "supportsEventLog", expectInjected);
         check_cap(localCaps, "supportsWakeOnLAN", expectInjected);
 
-        // Edge case 2: Matter opt-out gate (HOMEROOST_DISABLE_MATTER=1)
         BOOL expectMatter = expectInjected && !isMatterDisabled;
         check_cap(localCaps, "supportsNativeMatter", expectMatter);
 
-        // Verify backing _objectModel (used for CloudKit/IDS serialization)
         Ivar modelIvar = class_getInstanceVariable([localCaps class], "_objectModel");
         id model = modelIvar ? object_getIvar(localCaps, modelIvar) : nil;
         if (!model) {
@@ -299,18 +283,15 @@ int main(int argc, const char *argv[]) {
             check_bool("local._objectModel.remoteGatewayCapable", [gwNum boolValue], expectInjected);
         }
 
-        // Edge case 3: HMFProductInfo must NOT be globally spoofed outside createCurrentResidentCapabilities
         Class pinfoCls = objc_getClass("HMFProductInfo");
         id curPinfo = call_id(pinfoCls, "productInfo");
         check_long("HMFProductInfo.productPlatform (must stay macOS=1)", call_long(curPinfo, "productPlatform"), 1);
         if (is_macos14()) {
-            // macOS 14 reports 9 on some Macs; it only must not be AppleTV (4).
             check_bool("HMFProductInfo.productClass not spoofed to AppleTV", call_long(curPinfo, "productClass") != 4, YES);
         } else {
             check_long("HMFProductInfo.productClass (must stay Mac=8)", call_long(curPinfo, "productClass"), 8);
         }
 
-        // Edge case 5b: Remote device isolation (Mac=NO, iPhone=NO, real AppleTV=YES)
         id ver = call_id(curPinfo, "softwareVersion");
         struct {
             const char *name;
@@ -339,7 +320,6 @@ int main(int argc, const char *argv[]) {
             check_bool(lbl2, call_bool(rc, "isRemoteGatewayCapable"), remoteCases[i].expectGw);
         }
 
-        // Verify HH2 data sources
         const char *dsNames[] = {
             "HMDHomeLocalDeviceCapabilitiesDataSource",
             "HMDDefaultResidentDeviceManagerRoarV3DataSource",
@@ -355,7 +335,6 @@ int main(int argc, const char *argv[]) {
             }
         }
 
-        // Edge case 7: dladdr() verification that HomeManager / RoarV3 / Home hooks are bound cleanly
         check_hook_binding("HMDHomeManager", "residentEnabledState", expectInjected);
         check_hook_binding("HMDHomeManager", "isResidentEnabled", expectInjected);
         check_hook_binding("HMDHomeManager", "createCurrentResidentCapabilities", expectInjected);
@@ -364,7 +343,6 @@ int main(int argc, const char *argv[]) {
         check_hook_binding("HMDResidentDeviceManagerRoarV3", "_startActingAsResident", expectInjected);
         check_hook_binding("HMDResidentStatusChannel", "domainDataPairsPayload", expectInjected);
 
-        // Edge case 8: optional HMDHomeKitVersion override (HOMEROOST_HK_VERSION)
         Class hkVerCls = objc_getClass("HMDHomeKitVersion");
         if (hkVerCls) {
             id curVer = call_id(hkVerCls, "currentVersion");
