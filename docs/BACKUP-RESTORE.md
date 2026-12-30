@@ -4,6 +4,8 @@
 
 > **Security note:** Backups export `com.apple.homed` user defaults locally (`~/homeroost-backups/<timestamp>/`). Never commit backup directories to Git.
 
+> **Backups made before 0.1.3 with the hub installed are incomplete.** They have no `SHA256SUMS` file and no settings, and restoring one brings back stock `homed`. Take a new backup.
+
 ---
 
 ## Backup

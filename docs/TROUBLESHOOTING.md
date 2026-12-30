@@ -14,7 +14,7 @@ A healthy, active Mac hub shows **all five** of these signals:
 1. `launchctl print gui/$(id -u)/com.apple.homed` shows `path = /Library/Application Support/homeroost/com.apple.homed.plist` and `DYLD_INSERT_LIBRARIES => /Library/Apple/usr/lib/libhomeroost.dylib`.
 2. `lsof -p <homed_pid> | grep homeroost` shows `/Library/Apple/usr/lib/libhomeroost.dylib` mapped (`txt`).
 3. Zero recent crash reports in `~/Library/Logs/DiagnosticReports/homed*` or `/Library/Logs/DiagnosticReports/homed*`.
-4. `os_log` (`subsystem == "dev.anhpham.homeroost"`) shows `installed 24 hooks`, `local HMDDeviceCapabilities model mutated`, `residentEnabledState orig=0 -> forcing 2`, `findResidents injected local HMDResidentDevice`, and `_startActingAsResident entered!`.
+4. `os_log` (`subsystem == "dev.anhpham.homeroost"`) shows `installed 27 hooks` (macOS 15), `local HMDDeviceCapabilities model mutated`, `residentEnabledState orig=0 -> forcing 2`, `findResidents injected local HMDResidentDevice`, and `_startActingAsResident entered!`.
 5. `os_log` (`process == "homed"`) shows `Initialize resident mesh: YES`, `Became primary resident`, and `Set presence payload: <private> completed with error: (null)`.
 
 ---
@@ -34,6 +34,12 @@ A healthy, active Mac hub shows **all five** of these signals:
    /usr/bin/log show --predicate 'process == "homed" AND (category CONTAINS[c] "StatusChannel" OR category CONTAINS[c] "Roar")' --last 5m --style compact
    ```
    Look for `Set presence payload: <private> completed with error: (null)` and `Setting reachability to YES for resident <private>. isPrimary: YES`.
+
+---
+
+### The first remote command after a quiet period is slow
+
+Some networks drop Apple push connections that stay idle. Try the experimental [APNs keepalive](USAGE.md#optional-apns-keepalive-for-idle-connections) and report what you see. Whether it helps depends on your network.
 
 ---
 
@@ -111,7 +117,7 @@ If `homed` ever crashes or destabilizes after an OS update:
 | `[com.apple.HomeKit:StatusChannel] Set presence payload: <private> completed with error: (null)` | Apple's production StatusKit accepted the Mac's primary-resident presence. | Normal (good). |
 | `[com.apple.HomeKit:HMDResidentSyncManager] Became primary resident...` | Mac won election for that home. | Normal (good). |
 | `[com.apple.HomeKit:HMDResidentSyncManager] Failed to fetch home data ... Code=23 "Cannot send message because the current device is the primary resident"` | Transient self-fetch right as the Mac transitions from non-primary to primary. | Normal / benign. |
-| `[com.apple.HomeKit:ResidentChannel] Failed to create state domain data from record <private>` | Non-fatal warning when parsing one optional domain-data field on the StatusKit record; primary reachability & remote control still succeed. | Harmless. |
+| `[com.apple.HomeKit:ResidentChannel] Failed to create state domain data from record <private>` | Non-fatal warning when parsing one optional domain-data field on the StatusKit record; primary reachability & remote control still succeed. Silenced by default since 0.1.0. | Harmless. |
 | `[com.apple.HomeKit:Resident.Device.Primary.Discovery.Manager] Primary discovery failed with error: Error Domain=HMErrorDomain Code=91` | `HMErrorCodeNoHomeHub` — no resident exists for that home yet (`findResidents` returned empty). | Check Issue #1 above. |
 
 ---

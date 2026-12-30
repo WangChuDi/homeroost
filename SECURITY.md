@@ -8,4 +8,6 @@ Only the newest version gets fixes.
 
 HomeRoost needs SIP turned off on the hub Mac. This is a known limit, not a vulnerability.
 
+The app is ad-hoc signed. App updates are checked for damage, but nothing proves who built them beyond the GitHub release page.
+
 Never post setup codes, serial numbers, Apple account details or unedited logs.
