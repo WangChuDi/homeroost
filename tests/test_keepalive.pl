@@ -74,4 +74,20 @@ shutdown($d, 1);
 is scalar(<$a>), 'reply', 'drain reverse traffic';
 waitpid $pid, 0;
 is $?, 0, 'relay exited cleanly';
+
+if ($^O eq 'darwin') {
+    my $script = "$FindBin::Bin/../scripts/keepalive.sh";
+    is system('/bin/bash', '-n', $script), 0, 'keepalive.sh syntax valid';
+    my $out = `/bin/bash "$script" status 2>&1`;
+    is $?, 0, 'keepalive.sh status exits cleanly';
+    like $out, qr/^APNs keepalive (?:ready \| idle \d+s \| active connections \d+|paused by kill switch\. Stop to remove\.|inactive or starting\. Stop to clean up\.|off)\n\z/,
+        'keepalive.sh status format valid';
+    if ($> != 0) {
+        for my $cmd (qw(start restart stop)) {
+            my $err = `/bin/bash "$script" $cmd 2>&1`;
+            isnt $?, 0, "keepalive.sh $cmd requires root";
+            like $err, qr/Use sudo/, "keepalive.sh $cmd reports sudo requirement";
+        }
+    }
+}
 done_testing;
