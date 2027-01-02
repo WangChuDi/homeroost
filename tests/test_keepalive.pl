@@ -75,6 +75,18 @@ is scalar(<$a>), 'reply', 'drain reverse traffic';
 waitpid $pid, 0;
 is $?, 0, 'relay exited cleanly';
 
+{
+    socketpair(my $left, my $right, AF_UNIX, SOCK_STREAM, PF_UNSPEC) or die $!;
+    ok !client_closed($left), 'open quiet socket is not closed';
+    syswrite($right, 'x') or die $!;
+    ok !client_closed($left), 'open socket with unread data is not closed';
+    is sysread($left, my $buf, 1), 1, 'client_closed peek does not consume unread data';
+    is $buf, 'x', 'unread byte preserved after peek';
+    close $right;
+    ok client_closed($left), 'peer-closed socket detected as closed';
+    close $left;
+}
+
 if ($^O eq 'darwin') {
     my $script = "$FindBin::Bin/../scripts/keepalive.sh";
     is system('/bin/bash', '-n', $script), 0, 'keepalive.sh syntax valid';
